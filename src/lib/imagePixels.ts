@@ -13,8 +13,8 @@ export type ParticleImageData = {
 };
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const MAX_SAMPLE_EDGE = 280;
-const TARGET_PARTICLE_COUNT = 18000;
+const MAX_SAMPLE_EDGE = 420;
+const TARGET_PARTICLE_COUNT = 42000;
 
 const loadImage = (file: File): Promise<HTMLImageElement> => new Promise((resolve, reject) => {
   const url = URL.createObjectURL(file);
@@ -124,7 +124,7 @@ export const imageToParticles = async (file: File): Promise<ParticleImageData> =
 
     // Keep the source colors; edges frost over toward icy white.
     const iceMix = pixel.brightness * 0.12;
-    const frost = edge * 0.55;
+    const frost = edge * 0.28;
     colors[i3] = (pixel.r * (1 - iceMix) + 0.65 * iceMix) * (1 - frost) + 0.93 * frost;
     colors[i3 + 1] = (pixel.g * (1 - iceMix) + 0.9 * iceMix) * (1 - frost) + 0.985 * frost;
     colors[i3 + 2] = (pixel.b * (1 - iceMix) + 1.0 * iceMix) * (1 - frost) + 1.0 * frost;
@@ -135,11 +135,11 @@ export const imageToParticles = async (file: File): Promise<ParticleImageData> =
     colorsIce[i3] = pixel.r * 0.12 + (0.22 + t * 0.72) * 0.88;
     colorsIce[i3 + 1] = pixel.g * 0.12 + (0.74 + t * 0.24) * 0.88;
     colorsIce[i3 + 2] = pixel.b * 0.12 + (0.97 + t * 0.03) * 0.88;
-    const iceFrost = edge * 0.4;
+    const iceFrost = edge * 0.2;
     colorsIce[i3] = colorsIce[i3] * (1 - iceFrost) + 0.94 * iceFrost;
     colorsIce[i3 + 1] = colorsIce[i3 + 1] * (1 - iceFrost) + 0.995 * iceFrost;
     colorsIce[i3 + 2] = colorsIce[i3 + 2] * (1 - iceFrost) + 1.0 * iceFrost;
-    sizes[i] = 0.72 + Math.random() * 0.62 + edge * 0.55;
+    sizes[i] = 0.62 + Math.random() * 0.38 + edge * 0.25;
   });
 
   return {

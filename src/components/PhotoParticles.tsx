@@ -83,9 +83,11 @@ const vertexShader = `
     float engage = uPointerStrength * t;
     vec2 toPointer = transformed.xy - uPointer;
     float pointerDist = length(toPointer);
-    float push = exp(-pointerDist * pointerDist * 0.5) * engage;
-    transformed.xy += (toPointer / max(pointerDist, 0.0001)) * push * 0.42;
-    transformed.z += push * 0.3;
+    // Local photo height is 1; a tight Gaussian keeps displacement near
+    // the cursor instead of pushing a large region of the image.
+    float push = exp(-pointerDist * pointerDist * 120.0) * engage;
+    transformed.xy += (toPointer / max(pointerDist, 0.0001)) * push * 0.12;
+    transformed.z += push * 0.08;
 
     // Click ripple: an expanding ring that lifts crystals as it passes.
     float age = uTime - uClickTime;
@@ -128,10 +130,10 @@ const vertexShader = `
     vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
     gl_Position = projectionMatrix * mvPosition;
     float starBoost = mix(1.0, (2.0 + twinkle * 1.2) * elastic * (1.0 + flash * 1.1), lit);
-    gl_PointSize = clamp((185.0 * aSize * starBoost * uPixelRatio) / -mvPosition.z, 1.0, 9.0 * uPixelRatio);
+    gl_PointSize = clamp((130.0 * aSize * starBoost * uPixelRatio) / -mvPosition.z, 1.0, 7.0 * uPixelRatio);
 
     vColor = aColor;
-    vAlpha = 0.45 + t * 0.55;
+    vAlpha = 0.7 + t * 0.3;
   }
 `;
 
@@ -147,13 +149,13 @@ const fragmentShader = `
     vec2 p = gl_PointCoord - 0.5;
     float radius = length(p);
     if (radius > 0.5) discard;
-    float disc = smoothstep(0.5, 0.06, radius);
+    float disc = smoothstep(0.5, 0.24, radius);
 
     // Four-point flare for the star crystals.
     float spike = max(0.0, 1.0 - min(abs(p.x), abs(p.y)) * 11.0) * max(0.0, 1.0 - radius * 1.7);
     float alpha = max(disc, spike * vStar * 0.85);
 
-    float shimmer = 0.92 + 0.08 * sin(uTime * 1.6 + gl_FragCoord.x * 0.37 + gl_FragCoord.y * 0.21);
+    float shimmer = 0.96 + 0.04 * sin(uTime * 1.6 + gl_FragCoord.x * 0.37 + gl_FragCoord.y * 0.21);
 
     // Hologram mode: fine scanlines plus a slow rolling brightness band.
     float scanline = mix(1.0, 0.86 + 0.14 * sin(gl_FragCoord.y * 1.9 - uTime * 9.0), uHolo);
@@ -164,7 +166,7 @@ const fragmentShader = `
     vec3 color = vColor * shimmer * scanline + band;
     color += vec3(0.5, 0.78, 1.0) * max(vRipple, 0.0) * 0.16;
     color = mix(color, vec3(0.93, 0.99, 1.0), vStar * 0.55);
-    gl_FragColor = vec4(color, alpha * vAlpha * 0.9);
+    gl_FragColor = vec4(color, alpha * vAlpha * 0.96);
   }
 `;
 
